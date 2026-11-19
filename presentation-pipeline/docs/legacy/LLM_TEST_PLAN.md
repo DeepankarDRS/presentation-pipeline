@@ -1,7 +1,7 @@
 # LLM Test Plan — Planner & Generator Output
 
 > Focus: exercise the **LLM path** end to end and eyeball what actually comes out.
-> Created 2026-09-06. Companion to [`../CODE_FLOW.md`](../CODE_FLOW.md) and [`../CODE_REVIEW.md`](../CODE_REVIEW.md).
+> Created 2026-09-06. Companion to [`../../CODE_FLOW.md`](../../CODE_FLOW.md) and [`CODE_REVIEW.md`](CODE_REVIEW.md).
 
 ---
 

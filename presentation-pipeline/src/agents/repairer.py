@@ -54,8 +54,6 @@ _repair_env = Environment(
     keep_trailing_newline=True,
 )
 
-_SRC_DIR = Path(__file__).resolve().parent.parent
-_EXAMPLES_DIR = _SRC_DIR / "knowledge" / "examples"
 
 PATCH, REGENERATE = 1, 2
 _STRATEGY_NAME = {PATCH: "PATCH", REGENERATE: "REGENERATE"}

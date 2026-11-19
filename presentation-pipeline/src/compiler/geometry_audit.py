@@ -49,9 +49,6 @@ TALL = 120.0              # px: only cards / boxes at least this tall are judged
 CONTAINERS = {"vstack", "hstack", "layer"}
 SPARSE_BY_DESIGN = {"cover", "section_break", "closing"}  # planner_schema.SlideTypeLiteral
 
-GEOM_CODES = ("GEOM_SPILL", "GEOM_COLLISION", "GEOM_OFF_SLIDE", "GEOM_TEXT_OVERFLOW",
-              "GEOM_CARD_EMPTY", "GEOM_BOX_EMPTY", "GEOM_SLIDE_SPARSE")
-
 
 # --- the two sources ------------------------------------------------------------
 

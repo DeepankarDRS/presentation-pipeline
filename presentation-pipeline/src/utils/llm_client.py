@@ -3,7 +3,7 @@
 Usage:
     from src.utils.llm_client import get_llm
 
-    llm = get_llm("planner")          # ChatOpenAI configured for the planner step
+    llm = get_llm("outline_planner")  # ChatOpenAI configured for the outline planner step
     llm = get_llm("generator")        # different model/temp for generator
 """
 

@@ -366,22 +366,6 @@ def _apart(a: str, b: str, cvd: float, normal: float, lightness: float) -> bool:
             and min(v.deltaE(a, b, k) for k in ("protan", "deutan")) >= cvd)
 
 
-def series_report(colors: list[str], chart_bg: str) -> dict[str, Any]:
-    """The checks chart series must pass, for the unit tests and the chart-pass doc."""
-    v = _okl()
-    pairs = list(zip(colors, colors[1:]))
-    every = [(a, b) for i, a in enumerate(colors) for b in colors[i + 1:]]
-    return {
-        "band": all(SERIES_BAND[0] - 0.02 <= _lch(c)[0] <= SERIES_BAND[1] + 0.02 for c in colors),
-        "chroma": min(_lch(c)[1] for c in colors) if colors else 0.0,
-        "cvd": min((min(v.deltaE(a, b, k) for k in ("protan", "deutan")) for a, b in pairs), default=99.0),
-        "normal": min((v.deltaE(a, b) for a, b in pairs), default=99.0),
-        "normal_any": min((v.deltaE(a, b) for a, b in every), default=99.0),
-        "lightness": min((contrast(a, b) for a, b in pairs), default=99.0),
-        "on_surface": min((contrast(c, chart_bg) for c in colors), default=99.0),
-    }
-
-
 def separate_chart_colors(colors: list[str], chart_bg: str) -> list[str]:
     """A palette's chartColors made separable: the first (the accent's hue) stays first, the rest
     are re-ordered and lightness-stepped so every neighbour passes the series checks; a colour no

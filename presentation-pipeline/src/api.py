@@ -547,10 +547,6 @@ class ElicitRequest(BaseModel):
     domain_hint: str = ""
 
 
-class ElicitAnswerRequest(BaseModel):
-    answers: dict[str, str]
-
-
 @app.get("/deck-settings-schema")
 async def deck_settings_schema() -> dict[str, Any]:
     """Return the Gamma-style deck settings form schema for the frontend to render."""

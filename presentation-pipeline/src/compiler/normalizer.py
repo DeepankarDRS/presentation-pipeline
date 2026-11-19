@@ -355,8 +355,6 @@ def _pad_table_columns(xml: str) -> tuple[str, int]:
 # <Span color> instead; the marker colour keeps its hue and is darkened (or, inside light text on
 # a dark panel, lightened) until it reads at 4.5:1.
 _TEXT_BODY_RE = re.compile(r"(<(Text|Li|Td)\b([^>]*?)(?<!/)>)(.*?)(</\2>)", re.DOTALL)
-_MARK_OPEN_RE = re.compile(r"<Mark\b([^>]*?)(/?)>")
-_MARK_CLOSE_RE = re.compile(r"</Mark\s*>")
 _HIGHLIGHT_ATTR_RE = re.compile(r'\s+highlight\s*=\s*"[^"]*"')
 # Item nodes that reject any border (verified on POM 10.3.0): a design hint like "accent
 # border on the ROAS row" put borderLeft on <Td> / <FlowNode> and cost an LLM repair on 6 of

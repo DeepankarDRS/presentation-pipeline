@@ -80,7 +80,6 @@ def read(attrs: dict[str, str], ref: str, flag: Flag, nd: dict, meta_names: list
 
 _TONE_TOKEN = re.compile(r"\$tone(Soft|Text|Dark)?(?![A-Za-z0-9])")
 TONE_ROLE = {"good": "positive", "bad": "negative", "watch": "warning", "": "accent"}
-ROLE_TONE = {"$positive": "good", "$negative": "bad", "$warning": "watch", "$accent": "", "$neutral": ""}
 
 
 def tone_value(value: Any, role: str) -> str:

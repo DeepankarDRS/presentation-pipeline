@@ -553,7 +553,7 @@ END
 | deck_assembler | no | **yes**: `compile-pom.js` (deck); `fonttools` embedding in-process | – |
 | evaluator | no | **yes**: LibreOffice final screenshots; font embedding for one-slide runs | – |
 
-Models today (`models.yaml`): `gpt-5-mini` for `outline_planner`, `slide_component_planner` and `plan_reviewer` (reasoning, `reasoning_effort: medium`); `gpt-4.1` for the rest. `models.yaml` also lists `storyline` / `slide_designer` (Test 1 path, `src/legacy/planning/`), `planner` (old single planner) and `critic`, which no graph node calls.
+Models today (`models.yaml`): `gpt-5-mini` for `outline_planner`, `slide_component_planner` and `plan_reviewer` (reasoning, `reasoning_effort: medium`); `gpt-4.1` for the rest. `models.yaml` also lists `storyline` / `slide_designer` for the legacy Test 1 path (`src/legacy/planning/`), which no graph node calls.
 
 LLM construction: [`src/utils/llm_client.py:65`](src/utils/llm_client.py:65) `get_llm(step)` merges `models.yaml` `defaults` + `steps.<step>`, provider `openai` or `azure_openai`; reasoning models drop `temperature` and get `reasoning_effort`. `extract_usage` / `usage_record` / `unpack_raw` (`L101-152`) turn responses into the `generation_history` records the evaluator prices with `models.yaml` `pricing` (cached input at `cached_input`).
 Compiler bridge: [`src/compiler/compiler_client.py`](src/compiler/compiler_client.py): `validate_xml` / `compile_xml` always read `compile-result.json`, never parse stderr; `compile_xml` applies the deck font first (`POM_DECK_FONT`, default Inter).
