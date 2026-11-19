@@ -1,6 +1,6 @@
 """Find where a NUL / control character enters a run (step 0 run, deck-qbr-data-900d4d: PowerPoint could not open the deck).
 
-    python -m scripts.find_nul output/runs/<run_id>
+    python -m scripts.legacy.find_nul output/runs/<run_id>
 
 For every slide folder it checks, in pipeline order, the XML the generator wrote and the validator compiled
 (input.xml), what fit-grow wrote (fitted.xml), and every part of the slide's presentation.pptx and the deck's

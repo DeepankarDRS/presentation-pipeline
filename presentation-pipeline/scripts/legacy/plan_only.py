@@ -1,6 +1,6 @@
 """Test 1: planning-only runs of planning v2 (src/planning), scored against the pass criteria.
 
-    python -m scripts.plan_only gj-h1-regen gate-deck-cheffin-audit --repeat 3 --label test-1 --bundle
+    python -m scripts.legacy.plan_only gj-h1-regen gate-deck-cheffin-audit --repeat 3 --label test-1 --bundle
 
 Per run it writes output/plans/<label>/<run_id>/:
   slides.json        per slide: slide_plan (today's SlidePlan, read by eval_lineage), story, design, issues
@@ -30,10 +30,10 @@ import yaml
 from dotenv import load_dotenv
 
 from scripts.eval_lineage import _canon, _norm, _plan_nums, golden_headlines, load_brief, score, stability
-from src.planning.brief_index import _SLIDE_COUNT, _YEAR, data_numbers, numbers
+from src.legacy.planning.brief_index import _SLIDE_COUNT, _YEAR, data_numbers, numbers
 from src.utils.llm_client import get_pricing, get_step_config
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "output" / "plans"
 CASES = ROOT / "tests" / "cases"
 # brief numbers that are not content: pillar numbers (gj-h1); a number-format example and "1.0x" in
@@ -86,7 +86,7 @@ def _storyline_md(story: dict, issues: list[str], designs: dict, unshown: list[s
 def run_case(case: dict, label: str, **retries: int) -> Path:
     name = case["name"]
     rid = f"{name}-{uuid.uuid4().hex[:6]}"
-    from src.planning.graph import run_planning  # imported late: --rescore needs no LLM stack
+    from src.legacy.planning.graph import run_planning  # imported late: --rescore needs no LLM stack
 
     t0 = time.time()
     out = run_planning(case["request"], target_slides=(case.get("expect") or {}).get("slide_count"), **retries)
@@ -207,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     logging.basicConfig(level=logging.WARNING, format="    %(message)s")
-    logging.getLogger("src.planning").setLevel(logging.INFO)  # progress: storyline checks, each slide's calls
+    logging.getLogger("src.legacy.planning").setLevel(logging.INFO)  # progress: storyline checks, each slide's calls
 
     if not args.rescore:
         load_dotenv(ROOT / ".env")

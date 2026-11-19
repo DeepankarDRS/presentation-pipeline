@@ -8,11 +8,11 @@ from unittest.mock import patch
 
 import yaml
 
-from src.planning.adapter import fill_component, to_slide_plan
-from src.planning.brief_index import by_id, data_numbers, index_brief, numbers
-from src.planning.checks import apply_headline_blocks, check_slide, check_storyline, fill_design
-from src.planning.graph import run_planning
-from src.planning.schemas import SlideDesign, Storyline
+from src.legacy.planning.adapter import fill_component, to_slide_plan
+from src.legacy.planning.brief_index import by_id, data_numbers, index_brief, numbers
+from src.legacy.planning.checks import apply_headline_blocks, check_slide, check_storyline, fill_design
+from src.legacy.planning.graph import run_planning
+from src.legacy.planning.schemas import SlideDesign, Storyline
 
 _CASES = Path(__file__).resolve().parents[1] / "cases"
 
@@ -215,7 +215,7 @@ class _FakeLLM:
 
 def test_graph_end_to_end_with_retries():
     fake = _FakeLLM(index_brief(BRIEF))
-    with patch("src.planning.graph.get_llm", return_value=fake):
+    with patch("src.legacy.planning.graph.get_llm", return_value=fake):
         out = run_planning(BRIEF, target_slides=2, max_concurrency=2)
 
     steps = [s for s, _ in fake.calls]
@@ -268,7 +268,7 @@ class _FailingLLM(_FakeLLM):
 
 def test_failed_design_call_costs_the_slide_not_the_run_and_retries_are_configurable():
     fake = _FailingLLM(index_brief(BRIEF))
-    with patch("src.planning.graph.get_llm", return_value=fake):
+    with patch("src.legacy.planning.graph.get_llm", return_value=fake):
         out = run_planning(BRIEF, target_slides=2, storyline_retries=0, slide_retries=1)
     steps = [s for s, _ in fake.calls]
     assert steps.count("Storyline") == 1          # storyline_retries=0: no re-ask despite its issue
@@ -311,7 +311,7 @@ class _FlakyLLM(_FakeLLM):
 
 def test_real_design_beats_a_failed_call_placeholder():
     fake = _FlakyLLM(index_brief(BRIEF))
-    with patch("src.planning.graph.get_llm", return_value=fake):
+    with patch("src.legacy.planning.graph.get_llm", return_value=fake):
         out = run_planning(BRIEF, target_slides=2)
     d = out["designs"][1]
     assert d["components"] and d["components"][0]["id"] == "n"   # the real design, not the placeholder
@@ -346,7 +346,7 @@ def test_short_llm_headline_inside_the_block_does_not_block_the_copy():
 
 
 def test_runner_stops_without_a_key_and_reads_the_key_from_dotenv(tmp_path, monkeypatch):
-    import scripts.plan_only as po
+    import scripts.legacy.plan_only as po
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.setattr(po, "ROOT", tmp_path)
     ran = []

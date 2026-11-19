@@ -54,7 +54,6 @@ from src.agents.evaluator import evaluator_node
 from src.agents.generator import generator_node
 from src.agents.outline_planner import outline_planner_node
 from src.agents.plan_reviewer import plan_reviewer_node
-from src.agents.questionnaire import questionnaire_node
 from src.agents.repairer import repairer_node
 from src.agents.visual_repairer import visual_repairer_node
 from src.agents.slide_component_planner import (
@@ -72,7 +71,7 @@ logger = logging.getLogger(__name__)
 # ── Routing functions ───────────────────────────────────────────────────────
 
 def route_after_start(state: PresentationState) -> str | list[Send]:
-    """Route to planning pipeline, questionnaire, or skip directly to generation."""
+    """Route to the planning pipeline, or skip directly to generation."""
     # Skip all planning when slide_plans already provided externally
     if state.get("slide_plans"):
         logger.info("route: skipping planning (slide_plans already provided)")
@@ -90,11 +89,6 @@ def route_after_start(state: PresentationState) -> str | list[Send]:
     if outline.get("slides"):
         logger.info("route: outline_plan already provided — fanning out to slide_component_planner")
         return fan_out_slide_plans(state)
-
-    # Interactive CLI mode — legacy questionnaire path
-    if state.get("interactive") and not state.get("audience_context"):
-        logger.info("route: → questionnaire (interactive)")
-        return "questionnaire"
 
     logger.info("route: → elicitor")
     return "elicitor"
@@ -300,7 +294,6 @@ def build_graph() -> StateGraph:
     graph = StateGraph(PresentationState)
 
     # ── Planning phase ──
-    graph.add_node("questionnaire", questionnaire_node)
     graph.add_node("elicitor", elicitor_node)
     graph.add_node("elicitation_wait", _elicitation_wait_node)
     graph.add_node("outline_planner", outline_planner_node)
@@ -325,9 +318,8 @@ def build_graph() -> StateGraph:
     # ── Planning edges ──
     graph.add_conditional_edges(
         START, route_after_start,
-        ["questionnaire", "elicitor", "style_resolver", "slide_component_planner", "slide_plan_serial"],
+        ["elicitor", "style_resolver", "slide_component_planner", "slide_plan_serial"],
     )
-    graph.add_edge("questionnaire", "elicitor")
     graph.add_conditional_edges(
         "elicitor", route_after_elicitor,
         ["elicitation_wait", "outline_planner"],
@@ -394,7 +386,6 @@ def run(
     test_case: dict[str, Any] | None = None,
     audience_context: dict[str, str] | None = None,
     deck_settings: dict[str, Any] | None = None,
-    interactive: bool = False,
 ) -> PresentationState:
     """Run the pipeline end-to-end and return the final state."""
     from src.utils.logging_config import setup_logging, set_context
@@ -414,7 +405,6 @@ def run(
         test_case=test_case,
         audience_context=audience_context,
         deck_settings=deck_settings,
-        interactive=interactive,
     )
 
     app = compile_graph()
@@ -433,7 +423,7 @@ if __name__ == "__main__":
     import sys
 
     request = sys.argv[1] if len(sys.argv) > 1 else "Create a simple title slide"
-    result = run(request, interactive=True)
+    result = run(request)
 
     print("\n== Final State ==")
     print(f"  run_id:      {result.get('run_id')}")

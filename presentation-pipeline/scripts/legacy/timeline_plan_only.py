@@ -1,7 +1,7 @@
 """Timeline description check (2026-11-02): planning-only runs of the main graph with POM_NODES=timeline.
 
-    python -m scripts.timeline_plan_only --repeat 2 --label timeline-plans --bundle      (paid: planners only)
-    python -m scripts.timeline_plan_only --label timeline-plans --rescore               (free)
+    python -m scripts.legacy.timeline_plan_only --repeat 2 --label timeline-plans --bundle      (paid: planners only)
+    python -m scripts.legacy.timeline_plan_only --label timeline-plans --rescore               (free)
 
 With the timeline node on, the slide component planner is asked for each milestone's date, label (its name, a few
 words) and description (its detail) as POM's <TimelineItem date title description> has them, instead of the detail
@@ -26,7 +26,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_ROOT))
 os.environ["POM_NODES"] = "timeline"   # before the planner renders its prompt
 

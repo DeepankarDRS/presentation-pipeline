@@ -4,7 +4,7 @@ Compiles two XMLs â€” bad (Icon inside Li) and good (Icon+Text in HStack rows) â
 then inspects the PPTX internals to prove the Icon is stripped in the bad case
 and present in the good case. Also confirms find_violations catches the bad one.
 
-    python -m scripts.verify_li_nesting
+    python -m scripts.legacy.verify_li_nesting
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-_PIPELINE_ROOT = Path(__file__).resolve().parent.parent
+_PIPELINE_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_PIPELINE_ROOT))
 
 from src.compiler.content_model import find_violations  # noqa: E402

@@ -64,19 +64,6 @@ def test_route_after_start_uses_elicitor_no_test_case():
     assert route_after_start(state) == "elicitor"
 
 
-def test_route_after_start_interactive_questionnaire():
-    state = initial_state(run_id="r2c", raw_request="test", interactive=True)
-    assert route_after_start(state) == "questionnaire"
-
-
-def test_route_after_start_preloaded_skips_questionnaire():
-    state = initial_state(
-        run_id="r2d", raw_request="test", interactive=True,
-        audience_context={"audience": "Board"},
-    )
-    assert route_after_start(state) == "elicitor"
-
-
 def test_route_after_start_preloaded_outline_fans_out():
     """A user-edited outline (e.g. via PUT /plan/{run_id}/outline) skips
     elicitor + outline_planner entirely and fans straight out to per-slide

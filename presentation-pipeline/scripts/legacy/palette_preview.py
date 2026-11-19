@@ -9,8 +9,8 @@ Research tool, no LLM and no API key. For each palette it draws the SAME specime
 Then compiles both (POM), renders them (LibreOffice -> PDF -> PNG) and writes a side-by-side sheet plus a
 contrast table of the specimen's text pairs.
 
-    python -m scripts.palette_preview navy-orange saascolor gj-h1 claude-cream graphite-dark corporate-slate
-    python -m scripts.palette_preview --all
+    python -m scripts.legacy.palette_preview navy-orange saascolor gj-h1 claude-cream graphite-dark corporate-slate
+    python -m scripts.legacy.palette_preview --all
 
 Output: output/palette_preview/<palette>/{before,after}.png, <palette>/sheet.png, summary.md.
 The derivation rules here are PROTOTYPES of docs/palette-quality-research-2026-10-06.md §5.2 / §5.3.
@@ -28,7 +28,7 @@ from pathlib import Path
 
 import yaml
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_ROOT))
 
 _PALETTES = _ROOT / "src" / "knowledge" / "theme" / "palettes.yaml"

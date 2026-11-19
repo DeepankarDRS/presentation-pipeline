@@ -35,7 +35,7 @@ Key groups (in the order `state.py` declares them): run settings (`run_id`, `mod
 3. `app = compile_graph()` → `build_graph().compile()` ([`src/graph.py:298-382`](src/graph.py:298)).
 4. `final = app.invoke(state, config=...)` with `recursion_limit=150` (a deck loops through many nodes per slide) and LangSmith run name / tags / metadata; returns the final state.
 
-`python -m src.graph "<request>"` (`__main__`, `L431`) calls `run(request, interactive=True)`, so with no audience context it starts with the CLI **questionnaire**, then prints `passed`, `pptx_path`, retries, the plan review and the evaluation.
+`python -m src.graph "<request>"` (`__main__`, `L431`) calls `run(request)` (starts at the elicitor), then prints `passed`, `pptx_path`, retries, the plan review and the evaluation.
 
 ### API path — [`src/api.py`](src/api.py)
 - **`POST /generate`** (`L341`): new `run_id`, `_runs[run_id] = RunRecord(status="running")`. `_run_pipeline_sync()` (`L299-332`) builds `initial_state()` (`deck_settings` defaults to `{theme}` when not given; `outline_plan` from the edited-outline cache when `outline_run_id` is given) and runs `graph.stream(state)`, which yields `(node_name, state_update)` **per node**. `event_stream()` (`L347-407`) drains it from a worker thread through a queue, `_merge_state` keeps the running copy, `_build_event()` (`L253`) maps the node to an SSE event via `NODE_EVENT_MAP` (`L212`: `planning` / `elicitation_needed` / `reviewing_plan` / `styling` / `generating_slide` / `validating` / `repairing` / `reviewing` / `assembling` / `complete`; `visual_repairer` and `placeholder` have no entry and are sent under their own names), and `_estimate_progress()` (`L242`) gives the % bar.
@@ -56,10 +56,8 @@ graph TD
 
     route_after_start -->|slide_plans given OR test_case.components| style_resolver
     route_after_start -->|outline_plan given - edited outline| fan_out_slide_plans
-    route_after_start -->|interactive and no audience_context| questionnaire
     route_after_start -->|default| elicitor
 
-    questionnaire --> elicitor
     elicitor --> route_after_elicitor{route_after_elicitor}
     route_after_elicitor -->|elicitation needed, no answers| elicitation_wait
     route_after_elicitor -->|answers / not needed| outline_planner
@@ -115,7 +113,6 @@ Returns a node name or a list of `Send` (via `fan_out_slide_plans`).
 - `L77-79` `slide_plans` already in state → **`"style_resolver"`** (all planning skipped).
 - `L81-84` `test_case["components"]` present → **`"style_resolver"`** (`context_builder._build_default_plan` builds the plan later).
 - `L89-92` `outline_plan["slides"]` present (a user-edited outline, `PUT /plan/{run_id}/outline`) → **`fan_out_slide_plans(state)`**: elicitor and outline planner skipped, so the edited outline is kept.
-- `L95-97` `interactive` and no `audience_context` → **`"questionnaire"`**.
 - `L99-100` else → **`"elicitor"`**.
 
 ### `route_after_elicitor` — [`src/graph.py:103-108`](src/graph.py:103)
@@ -165,17 +162,6 @@ A lambda: `_slide_done_target(state)`.
 ## 4. Node-by-node execution & state mutations
 
 > Keys marked **append** use an `operator.add` reducer in [`src/state.py`](src/state.py): `assembled_slide_plans`, `completed_slides`, `generation_history`, `slide_critic_results`. Most LLM nodes append a usage record (`usage_record(...)` or `AttemptRecord`) to `generation_history`; the evaluator sums them for tokens and cost.
-
-### 4.1 `questionnaire_node` — [`src/agents/questionnaire.py:99-150`](src/agents/questionnaire.py:99) — **no LLM**
-**Runs only when** `interactive=True` and `audience_context` is empty (else returns `{}`).
-- Asks audience and data density, then the theme (names from `palettes.yaml`), then slide count and focus, on the CLI.
-- `_slide_count_to_threshold(slide_count)` → `deck_min_threshold`.
-
-| key | value |
-|---|---|
-| `audience_context` | answers dict |
-| `theme_name` | chosen palette |
-| `deck_min_threshold` | from the slide-count answer |
 
 ### 4.2 `elicitor_node` — [`src/agents/elicitor.py:93-134`](src/agents/elicitor.py:93)
 - `elicitation_answers` already present → `{"elicitation_needed": False}` (no LLM call).
@@ -249,7 +235,7 @@ Sorts `assembled_slide_plans` by `slide_index`.
 Runs once per slide.
 - No `slide_plans` (test-case path) → `_build_default_plan(state)` (`L685-713`): kinds from `test_case.components`, else intent detection on the request, else title / narrative / bullet list.
 - `plan = slide_plans[current_slide_index]`; theme from `resolved_theme` (or `resolve_theme`).
-- `build_contract(plan, theme)` (`L558-682`): allowed nodes / attributes and hierarchy from `nodes.yaml`, forbidden tags / attributes, notes, house style, component recipes, visual-intent techniques, hint scopes, icon names. Golden examples and blueprint reference XML only with `POM_EXAMPLES=on`. Under `POM_BLOCKS=tiles`, the recipes and techniques for KPI rows and card grids that code draws are left out.
+- `build_contract(plan, theme)` (`L558-682`): allowed nodes / attributes and hierarchy from `nodes.yaml`, forbidden tags / attributes, notes, house style, component recipes, visual-intent techniques, hint scopes, icon names. The matched blueprint's band skeleton goes in (`blueprint_selector.py`); its reference XML and the golden examples were removed 2026-11-19. Under `POM_BLOCKS=tiles`, the recipes and techniques for KPI rows and card grids that code draws are left out.
 
 | key | value |
 |---|---|
@@ -524,7 +510,6 @@ END
 | Key | Written by (file::node) |
 |---|---|
 | all keys (initial values) | `state.py::initial_state` |
-| `audience_context`, `theme_name`, `deck_min_threshold` | `questionnaire.py::questionnaire_node` |
 | `elicitation_needed`, `elicitation_questions` | `elicitor.py::elicitor_node` |
 | `elicitation_answers`, `outline_plan` (edited), `slide_plans` / `core_hook` / `mode` / `deck_plan` (given plans), `prior_plan`, `refine_feedback` | `api.py` before the run starts |
 | `outline_plan` | `outline_planner.py::outline_planner_node` |
@@ -554,7 +539,6 @@ END
 
 | Node | LLM? | Subprocess? | `models.yaml` step |
 |---|---|---|---|
-| questionnaire | no (CLI prompts) | no | – |
 | elicitor | **yes** (structured) | no | `elicitor` |
 | outline_planner | **yes** (structured `OutlinePlannerOutput`) | no | `outline_planner` |
 | slide_component_planner / slide_plan_serial | **yes** (structured, 1–2 calls per slide) | no | `slide_component_planner` |
@@ -569,7 +553,7 @@ END
 | deck_assembler | no | **yes**: `compile-pom.js` (deck); `fonttools` embedding in-process | – |
 | evaluator | no | **yes**: LibreOffice final screenshots; font embedding for one-slide runs | – |
 
-Models today (`models.yaml`): `gpt-5-mini` for `outline_planner`, `slide_component_planner` and `plan_reviewer` (reasoning, `reasoning_effort: medium`); `gpt-4.1` for the rest. `models.yaml` also lists `storyline` / `slide_designer` (Test 1 path, `src/planning/`), `planner` (old single planner) and `critic`, which no graph node calls.
+Models today (`models.yaml`): `gpt-5-mini` for `outline_planner`, `slide_component_planner` and `plan_reviewer` (reasoning, `reasoning_effort: medium`); `gpt-4.1` for the rest. `models.yaml` also lists `storyline` / `slide_designer` (Test 1 path, `src/legacy/planning/`), `planner` (old single planner) and `critic`, which no graph node calls.
 
 LLM construction: [`src/utils/llm_client.py:65`](src/utils/llm_client.py:65) `get_llm(step)` merges `models.yaml` `defaults` + `steps.<step>`, provider `openai` or `azure_openai`; reasoning models drop `temperature` and get `reasoning_effort`. `extract_usage` / `usage_record` / `unpack_raw` (`L101-152`) turn responses into the `generation_history` records the evaluator prices with `models.yaml` `pricing` (cached input at `cached_input`).
 Compiler bridge: [`src/compiler/compiler_client.py`](src/compiler/compiler_client.py): `validate_xml` / `compile_xml` always read `compile-result.json`, never parse stderr; `compile_xml` applies the deck font first (`POM_DECK_FONT`, default Inter).

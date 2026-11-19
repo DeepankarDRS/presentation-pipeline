@@ -1,6 +1,6 @@
 """Replay R1's saved LLM slides through the current compiler and score the LibreOffice render (step 0.3).
 
-    python -m scripts.phase0b.fontexp_replay [--src output/fontexp2] [--out output/fontexp3]
+    python -m scripts.legacy.phase0b_fontexp_replay [--src output/fontexp2] [--out output/fontexp3]
 
 Takes <src>/inter-<deck>/slide-NN.xml (the saved LLM slides with fontFamily Inter added, derived-nodes-design
 §13 R1 variant c), compiles each deck with fit-grow on (render_check), converts every slide with LibreOffice

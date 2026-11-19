@@ -1,6 +1,6 @@
 """Replay saved plans with several style packs and with a brief's own theme colours (§14.9).
 
-    python -m scripts.phase0b.pack_replay --out output/packs
+    python -m scripts.legacy.phase0b_pack_replay --out output/packs
 
 Draws the three hold-out decks (output/holdout/inputs/*/slides.json) with editorial, tech,
 studio_inter and a studio_inter-structured pack recoloured from each case's palette

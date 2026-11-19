@@ -218,13 +218,12 @@ class PresentationState(TypedDict, total=False):
     deck_min_threshold: int  # planner target slide count (1 = single slide)
 
     # ── Input (written once at start) ──
-    interactive: bool
     raw_request: str
     test_case: dict[str, Any] | None
     supplied_content: dict[str, Any] | None
     theme_name: str
 
-    # ── Questionnaire (questionnaire writes, planner reads) ──
+    # ── Audience context (API may supply; no node reads it since the questionnaire was removed) ──
     audience_context: dict[str, str] | None
 
     # ── Deck settings (Gamma-style form, written by API layer) ──
@@ -316,7 +315,6 @@ def initial_state(
     critic_mode: Literal["auto", "off"] = "off",
     retry_budget: int = 3,  # PATCH, REGENERATE (replan+generate), cleanup PATCH
     visual_repair_budget: int = 2,
-    interactive: bool = False,
     outline_plan: OutlinePlan | None = None,
     elicitation_answers: dict[str, str] | None = None,
 ) -> PresentationState:
@@ -332,7 +330,6 @@ def initial_state(
         run_id=run_id,
         mode="single",
         deck_min_threshold=deck_min_threshold,
-        interactive=interactive,
         raw_request=raw_request,
         test_case=test_case,
         supplied_content=supplied_content,

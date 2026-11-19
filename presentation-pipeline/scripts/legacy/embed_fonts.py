@@ -1,6 +1,6 @@
 """Embed TrueType fonts in a .pptx the way PowerPoint does (font embedding test, §13 R1).
 
-    python -m scripts.embed_fonts in.pptx out.pptx \
+    python -m scripts.legacy.embed_fonts in.pptx out.pptx \
         --font "Inter:regular=src/node/fonts/Inter-Regular.ttf,bold=src/node/fonts/Inter-Bold.ttf" \
         --font "JetBrains Mono:regular=src/node/fonts/JetBrainsMono-Regular.ttf"
 

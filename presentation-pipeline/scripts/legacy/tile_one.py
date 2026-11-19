@@ -1,8 +1,8 @@
 """One slide, tiles route, paid: check the hint looks (tile-variant-choice spec 2026-10-26) on a real generator run.
 
-    python -m scripts.tile_one --list                         # free: the saved plans' KPI / card slides and their hint looks
-    python -m scripts.tile_one                                # paid, test PC: the first slide whose hint gives a look
-    python -m scripts.tile_one --item gate-deck-cheffin-full-s1
+    python -m scripts.legacy.tile_one --list                         # free: the saved plans' KPI / card slides and their hint looks
+    python -m scripts.legacy.tile_one                                # paid, test PC: the first slide whose hint gives a look
+    python -m scripts.legacy.tile_one --item gate-deck-cheffin-full-s1
 
 Reuses the slide plans of a combined check (output/tile-combined/<--plans>/plans.json, scripts.tile_combined), so
 no planning is paid: one slide, POM_BLOCKS=tiles, the real graph from the plan (scripts.kpi_paid.run_one:
@@ -23,7 +23,7 @@ import time
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ["POM_BLOCKS"] = "tiles"   # read per call; this script is the tiles route only
 

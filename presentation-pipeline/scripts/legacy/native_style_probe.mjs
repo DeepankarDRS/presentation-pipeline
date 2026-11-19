@@ -8,9 +8,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 
-const pom = await import(new URL("../src/node/node_modules/@hirokisakabe/pom/dist/index.js", import.meta.url));
-const JSZip = (await import(new URL("../src/node/node_modules/jszip/lib/index.js", import.meta.url))).default;
-const { loadFonts } = await import(new URL("../src/node/fonts.js", import.meta.url));
+const pom = await import(new URL("../../src/node/node_modules/@hirokisakabe/pom/dist/index.js", import.meta.url));
+const JSZip = (await import(new URL("../../src/node/node_modules/jszip/lib/index.js", import.meta.url))).default;
+const { loadFonts } = await import(new URL("../../src/node/fonts.js", import.meta.url));
 const fonts = loadFonts();
 const SLIDE = { w: 1280, h: 720 };
 

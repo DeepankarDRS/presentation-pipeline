@@ -1,7 +1,7 @@
 """Plan-check flags per case, from saved slides.json files (§14.6 step 0 acceptance).
 
-    python -m scripts.plan_flags_report docs/eval/step0            # a folder with decks/<case>__rN/slides.json
-    python -m scripts.plan_flags_report output/runs/<run_id> --recheck
+    python -m scripts.legacy.plan_flags_report docs/eval/step0            # a folder with decks/<case>__rN/slides.json
+    python -m scripts.legacy.plan_flags_report output/runs/<run_id> --recheck
 
 Counts the `plan_flags` the planner wrote (PLAN_EMPTY, PLAN_INSTRUCTION_TEXT, PLAN_DUPLICATE_ITEMS,
 SLIDE_SPARSE), the plans that came from the fallback, and the re-asks (from `capacity_fixes`).
@@ -18,7 +18,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_ROOT))
 
 from src.agents.plan_checks import find_problems  # noqa: E402

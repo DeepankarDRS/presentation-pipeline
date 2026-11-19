@@ -219,21 +219,6 @@ INTENT call for it. Keep its sizing approach: bands marked [grow=N] share the sp
 height, the others size to their content.
 
 {{ blueprint_structure }}
-
-### Reference implementation
-This XML shows working nesting, flex properties and spacing for this blueprint.
-Reuse what fits (w, grow, minH, gap, padding, borderRadius, alignItems); never copy its content.
-```xml
-{{ blueprint_reference_xml }}
-```
-{% elif golden_examples %}
-
-## GOLDEN REFERENCE
-Study this finished slide carefully — it shows the level of polish, spacing, and
-design density you must match. Do NOT copy its content or structure; adapt its
-QUALITY (visual hierarchy, tight spacing, accent usage, dark hero panels, card
-rhythm) to the slide you are building.
-{{ golden_examples }}
 {% endif %}
 {% if component_count >= 5 %}
 

@@ -28,12 +28,10 @@ _THEME = _build_theme("test", {
 
 
 def _references() -> dict[str, str]:
-    """Blueprint reference_xml + golden examples — the whole slides the generator is shown."""
+    """Blueprint reference_xml — whole reference slides (not sent to the generator; kept audit-clean)."""
     core = _ROOT / "src" / "knowledge" / "core"
     blueprints = yaml.safe_load((core / "blueprints.yaml").read_text(encoding="utf-8"))
-    golden = yaml.safe_load((core / "golden-examples.yaml").read_text(encoding="utf-8"))
     refs = {name: bp["reference_xml"] for name, bp in blueprints.items() if isinstance(bp, dict)}
-    refs.update({f"golden_{name}": xml for name, xml in golden.items()})
     return refs
 
 

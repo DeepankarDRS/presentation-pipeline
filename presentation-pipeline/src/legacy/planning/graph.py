@@ -25,10 +25,10 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
-from src.planning.adapter import to_slide_plan
-from src.planning.brief_index import by_id, index_brief, render_blocks
-from src.planning.checks import apply_headline_blocks, check_slide, check_storyline, fill_design
-from src.planning.schemas import SlideDesign, Storyline
+from src.legacy.planning.adapter import to_slide_plan
+from src.legacy.planning.brief_index import by_id, index_brief, render_blocks
+from src.legacy.planning.checks import apply_headline_blocks, check_slide, check_storyline, fill_design
+from src.legacy.planning.schemas import SlideDesign, Storyline
 from src.utils.llm_client import get_llm, unpack_raw
 
 logger = logging.getLogger(__name__)
@@ -37,7 +37,7 @@ STORYLINE_RETRIES = 1
 SLIDE_RETRIES = 2
 MAX_CONCURRENCY = 6
 
-_PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
+_PROMPTS = Path(__file__).resolve().parents[2] / "prompts" / "legacy"
 _env = Environment(loader=FileSystemLoader(str(_PROMPTS)), trim_blocks=True, lstrip_blocks=True)
 
 

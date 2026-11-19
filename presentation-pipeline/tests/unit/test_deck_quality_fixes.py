@@ -36,11 +36,6 @@ def test_deck_font_fills_missing_family_only():
     assert deck_font(xml, "none") == xml
 
 
-def test_examples_off_by_default():
-    import src.agents.context_builder as cb
-    assert cb.EXAMPLES_ON is False
-
-
 # second pass, from paid run deck-qbr-data-30cd7b (2026-10-08)
 
 def test_lone_card_in_growing_band_grows():

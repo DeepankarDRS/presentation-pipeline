@@ -1,7 +1,7 @@
 """KPI tile and card composition nodes, free replay on the saved slides (composition spec §10 step 4, §9 Q5 / R6).
 
-    python -m scripts.composition_replay --src C:/dev/presentation-pipeline/presentation-pipeline/output
-    python -m scripts.composition_replay --only card --limit 5 --no-render
+    python -m scripts.legacy.composition_replay --src C:/dev/presentation-pipeline/presentation-pipeline/output
+    python -m scripts.legacy.composition_replay --only card --limit 5 --no-render
 
 Takes the saved slides the free replays of the tile nodes take (KPI: scripts.kpi_replay.collect, the LLM's hand-drawn
 ref tiles rewritten as one tile tag by scripts.tile_replay.rewrite; cards: scripts.card_replay.collect /
@@ -27,7 +27,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ["POM_BLOCKS"] = "tiles"
 

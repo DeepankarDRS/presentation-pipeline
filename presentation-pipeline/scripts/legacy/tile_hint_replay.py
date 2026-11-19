@@ -1,8 +1,8 @@
 """Tile / card looks from the design hint, free replay (docs/tile-variant-choice-spec-2026-10-26.md §5 step 2).
 
-    python -m scripts.tile_hint_replay                 # rewrite, compile, render, score -> output/tile-hint-replay/
-    python -m scripts.tile_hint_replay --no-render     # skip LibreOffice (no broken-word count, no sheets)
-    python -m scripts.tile_hint_replay --limit 5       # the first 5 KPI and 5 card slides (a quick look)
+    python -m scripts.legacy.tile_hint_replay                 # rewrite, compile, render, score -> output/tile-hint-replay/
+    python -m scripts.legacy.tile_hint_replay --no-render     # skip LibreOffice (no broken-word count, no sheets)
+    python -m scripts.legacy.tile_hint_replay --limit 5       # the first 5 KPI and 5 card slides (a quick look)
 
 Takes the saved slides whose plan's design_hint gives a look (plan_checks.look_from_hint): KPI slides from
 scripts.tile_wide.collect (the LLM's hand tiles rewritten by tile_replay.rewrite, then every `variant` removed: the
@@ -29,7 +29,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ["POM_BLOCKS"] = "tiles"
 

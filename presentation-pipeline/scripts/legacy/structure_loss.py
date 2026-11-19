@@ -1,9 +1,9 @@
 """Where does the brief's structure get lost on the way to a slide plan? (free, no LLM)
 
-    python -m scripts.structure_loss                      # summary table
-    python -m scripts.structure_loss --examples 5         # + examples per class
-    python -m scripts.structure_loss --json out.json      # every classified list
-    python -m scripts.structure_loss --replay             # the same, after the 2026-10-15 code checks
+    python -m scripts.legacy.structure_loss                      # summary table
+    python -m scripts.legacy.structure_loss --examples 5         # + examples per class
+    python -m scripts.legacy.structure_loss --json out.json      # every classified list
+    python -m scripts.legacy.structure_loss --replay             # the same, after the 2026-10-15 code checks
 
 Reads every saved `output/**/slides.json` (one entry per distinct slide plan) and the plan-only
 `runs.json` files that also kept the outline (`output/card-plans`, `output/kpi-plans`). For every
@@ -32,7 +32,7 @@ from src.agents import plan_checks
 from src.agents.written_lines import (NOTES_LABEL, content_lines, drop_visual_directions, from_brief,
                                       settle_direction_lines, visual_directions)
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 _NUM = re.compile(r"[₹$€£]?\d[\d,]*(?:\.\d+)?\s*(?:%|x|×|L|K|M|Cr|B|pts?|h|months?)?(?![A-Za-z])")
 _LABEL = re.compile(r"^\s*([^:]{1,60}?)\s*:\s+(.+)$")
 _NOTE = re.compile(r"^\s*(note|notes|source|key formulas?|caveat|formula)\b", re.I)

@@ -1,6 +1,6 @@
 """What the LLM really wrote on its own lists, LLM-free: can the bullet node replicate it?
 
-    python -m scripts.bullet_census --src C:/dev/presentation-pipeline/presentation-pipeline/output
+    python -m scripts.legacy.bullet_census --src C:/dev/presentation-pipeline/presentation-pipeline/output
 
 Every distinct saved slide (output/**/slides.json, galleries and replays skipped) with a bullet_list component and
 <Ul> / <Ol> in its XML: the attributes on the list, on its <Li>s, the inline tags inside them, the box around the list,
@@ -17,7 +17,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from lxml import etree  # noqa: E402

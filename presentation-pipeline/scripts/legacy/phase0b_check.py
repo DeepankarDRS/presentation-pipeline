@@ -1,6 +1,6 @@
 """Phase 0b criterion 2: every plan string is on its slide, and no other words are.
 
-    python -m scripts.phase0b.check scripts/phase0b/plans/xtsy.json output/phase0b/xtsy [output/phase0b/ours-xtsy]
+    python -m scripts.legacy.phase0b_check scripts/phase0b/plans/xtsy.json output/phase0b/xtsy [output/phase0b/ours-xtsy]
 
 Words, not exact strings: the renderer may split "Phase 1: Foundation" into a label
 and a title, or a comma list into bullets. Frame words (KEY MESSAGE, brand, running

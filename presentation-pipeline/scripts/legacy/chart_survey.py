@@ -1,7 +1,7 @@
 """Every saved chart slide, before / after today's chart rules. LLM-free, no compile.
 
-    python -m scripts.chart_survey --roots ../output            # any folders of saved runs
-    python -m scripts.chart_survey --roots output/step0 --list   # also print each chart that changes
+    python -m scripts.legacy.chart_survey --roots ../output            # any folders of saved runs
+    python -m scripts.legacy.chart_survey --roots output/step0 --list   # also print each chart that changes
 
 Finds every input.xml / generated.xml holding a <Chart> (duplicates by content counted once), and
 reports per chart: type, series, points, legend, how it is coloured, and what the normalizer's chart
@@ -17,7 +17,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src.compiler.normalizer import (  # noqa: E402

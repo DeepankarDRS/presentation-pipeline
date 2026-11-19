@@ -1,7 +1,7 @@
 """Chart pass gallery: chart slides in several palettes, before / after the 2026-10-22 chart pass. LLM-free.
 
-    python -m scripts.chart_gallery                                   # 4 default palettes
-    python -m scripts.chart_gallery corporate-slate midnight-indigo --slide <saved input.xml>
+    python -m scripts.legacy.chart_gallery                                   # 4 default palettes
+    python -m scripts.legacy.chart_gallery corporate-slate midnight-indigo --slide <saved input.xml>
 
 For each palette it draws a specimen slide (3-series line with a title-row key, 5-series bars, a
 one-series focus bar, good / bad marks) and, with --slide, one saved chart slide re-skinned with
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src.agents import style_resolver  # noqa: E402

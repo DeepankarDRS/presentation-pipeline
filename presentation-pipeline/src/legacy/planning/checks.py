@@ -7,8 +7,8 @@ import re
 from typing import Any
 
 from src.agents.capacity import max_of
-from src.planning.adapter import LABEL_ONLY_KINDS, fill_component, shown_text
-from src.planning.brief_index import by_id, data_numbers, numbers
+from src.legacy.planning.adapter import LABEL_ONLY_KINDS, fill_component, shown_text
+from src.legacy.planning.brief_index import by_id, data_numbers, numbers
 
 MAX_EMPHASIS = 2
 MAX_TABLE_ROWS = max_of("table", "max_rows")  # knowledge/core/capacity.yaml
