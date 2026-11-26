@@ -223,7 +223,6 @@ def _get_run_record(run_id: str) -> RunRecord | None:
 # ── Node-to-event mapping ─────────────────────────────────────────────────
 
 NODE_EVENT_MAP: dict[str, str] = {
-    "questionnaire": "planning",
     "elicitor": "planning",
     "elicitation_wait": "elicitation_needed",
     "outline_planner": "planning",
@@ -243,7 +242,7 @@ NODE_EVENT_MAP: dict[str, str] = {
 }
 
 _NODE_WEIGHTS: dict[str, int] = {
-    "questionnaire": 2, "elicitor": 2, "elicitation_wait": 0,
+    "elicitor": 2, "elicitation_wait": 0,
     "outline_planner": 5, "slide_component_planner": 4, "slide_plan_serial": 8,
     "slide_plan_sorter": 1, "plan_reviewer": 3,
     "style_resolver": 3, "context_builder": 5, "generator": 25, "validator": 10,
@@ -546,10 +545,6 @@ class ElicitRequest(BaseModel):
     deck_settings: dict[str, Any] | None = None
     supplied_content: dict[str, Any] | None = None
     domain_hint: str = ""
-
-
-class ElicitAnswerRequest(BaseModel):
-    answers: dict[str, str]
 
 
 @app.get("/deck-settings-schema")

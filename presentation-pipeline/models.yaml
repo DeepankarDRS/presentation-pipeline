@@ -33,7 +33,7 @@ steps:
     temperature: 0.1  # ignored by reasoning models
     max_tokens: 16000  # gpt-4.1 used 2000
     response_format: json_schema
-  # ── Planning v2 (src/planning, Test 1) ──────────────────────────────────
+  # ── Planning v2 (src/legacy/planning, Test 1; legacy, not used by the pipeline) ──────────────────────────────────
   storyline:
     provider: openai
     model: gpt-4.1
@@ -46,13 +46,6 @@ steps:
     temperature: 0.1
     max_tokens: 4000
     response_format: json_schema
-  # ── Legacy planner kept for non-graph direct calls only ─────────────────
-  planner:
-    provider: openai
-    model: gpt-4.1
-    temperature: 0.3
-    max_tokens: 8000
-    response_format: json_schema
   # Generator + repairer on gpt-6.1-sol (2026-10-21): blind marks 0.75 vs gpt-4.1 0.36 / gpt-5-mini 0.39 on CHEFFIN + XTSY
   # (docs/eval/model-compare-2026-10-21/), where planners stayed on gpt-5-mini to test the generator alone
   # (scripts/gen_from_plans.py). Back to gpt-4.1: model: gpt-4.1, temperature 0.2, max_tokens 12000, no reasoning_effort.
@@ -62,12 +55,6 @@ steps:
     reasoning_effort: medium
     temperature: 0.2  # ignored by reasoning models; used again on gpt-4.1
     max_tokens: 24000  # reasoning tokens count here (the 2026-10-21 runs used 100-500 per slide); gpt-4.1 used 12000
-  critic:
-    provider: openai
-    model: gpt-4.1
-    temperature: 0.1
-    max_tokens: 1000
-    enabled: true
   repairer:
     provider: openai
     model: gpt-6.1-sol

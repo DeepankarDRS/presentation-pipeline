@@ -66,7 +66,6 @@ READS_ON = {"$panelDark": {"$onPanelDark", "$surface", "$surfaceAlt"},
             "$accent": {"$onAccent", "$surface", "$surfaceAlt"}}
 _STACKS = {"VStack", "HStack"}
 _REF = re.compile(r"^(?P<cid>[\w-]+)\.(?P<i>\d+)\.(?P<field>[a-z]+)$")
-PEER_ID = re.compile(r"^kpi[vh]\d?-")
 # plan weight -> rank in the value id: fit-grow never grows a component's numbers past those of a
 # component the plan weights higher on the slide (paid check 2026-10-11: a "peer" row of 2 tiles grew to
 # 92 px under the "hero" row at 72)

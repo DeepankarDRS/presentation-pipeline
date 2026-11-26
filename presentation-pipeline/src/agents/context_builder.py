@@ -10,7 +10,6 @@ Writes: contract, theme_element, resolved_theme
 
 from __future__ import annotations
 
-import os
 
 import copy
 import functools
@@ -368,40 +367,9 @@ def _select_notes(kinds: list[str], validation: dict, text_yaml: dict,
     return notes
 
 
-# ── Golden examples ─────────────────────────────────────────────────────────
-# Few-shot golden XML examples keyed by slide archetype (data, narrative, cover).
-# Selected per slide_type so the LLM sees what "polished" looks like.
-
-_SLIDE_TYPE_TO_EXAMPLE_KEY: dict[str, str] = {
-    "data": "data",
-    "content": "narrative",
-    "cover": "cover",
-    "closing": "cover",
-    "section_break": "narrative",
-}
-
-
-@functools.lru_cache(maxsize=1)
-def _load_golden_examples() -> dict[str, str]:
-    """Load core/golden-examples.yaml (cached)."""
-    return _load_yaml("core/golden-examples.yaml") or {}
-
-
-def _render_golden_examples(slide_type: str) -> str:
-    """Return the golden XML example best matching *slide_type*."""
-    examples = _load_golden_examples()
-    key = _SLIDE_TYPE_TO_EXAMPLE_KEY.get(slide_type, "data")
-    xml = examples.get(key, "")
-    if not xml:
-        return ""
-    return f"### {key.upper()} slide example\n```xml\n{xml.strip()}\n```"
-
-
 # ── House-style grammar ──────────────────────────────────────────────────────
 # The generator learns layout from the compositional grammar (core/house-style
-# .yaml) AND from golden XML examples (core/golden-examples.yaml). The grammar
-# describes the vocabulary + rules + sizing by weight (grow/minH); golden
-# examples show what a finished, polished slide looks like.
+# .yaml): the vocabulary + rules + sizing by weight (grow/minH).
 
 _HOUSE_STYLE_SECTIONS: list[tuple[str, str]] = [
     ("frame", "FRAME"),
@@ -588,12 +556,6 @@ def _clean_list(values: Any) -> list[str]:
 
 # ── Public entry point ───────────────────────────────────────────────────────
 
-# Golden examples and blueprint reference XML (2026-10-08): written in the old type sizes (headline
-# 30-32, padding 36, shadows); the generator copied them over the house-style ramp. Off by default;
-# POM_EXAMPLES=on brings them back for an A/B.
-EXAMPLES_ON = os.environ.get("POM_EXAMPLES", "off").lower() == "on"
-
-
 def build_contract(slide_plan: SlidePlan, theme_info: dict[str, Any]) -> dict[str, Any]:
     """Build a generation contract for one slide from its plan.
 
@@ -686,16 +648,11 @@ def build_contract(slide_plan: SlidePlan, theme_info: dict[str, Any]) -> dict[st
         t = composed.tag(kind)
         allowed_attributes[t] = list(dict.fromkeys((allowed_attributes.get(t) or []) + composed.tag_attributes(kind)))
     component_recipes = _render_component_recipes(recipe_kinds)
-    slide_type = slide_plan.get("slide_type", "content")
-    golden_examples = _render_golden_examples(slide_type) if has_grammar and EXAMPLES_ON else ""
-
     blueprint = select_blueprint(slide_plan)
     blueprint_structure = ""
-    blueprint_reference_xml = ""
     blueprint_name = ""
     if blueprint:
         blueprint_name = blueprint.get("blueprint_name", "")
-        blueprint_reference_xml = (blueprint.get("reference_xml") or "").strip() if EXAMPLES_ON else ""
         struct = blueprint.get("structure", {})
         bands = struct.get("bands", [])
         lines = [
@@ -740,9 +697,7 @@ def build_contract(slide_plan: SlidePlan, theme_info: dict[str, Any]) -> dict[st
         "deck_notes": deck_notes,
         "house_style": house_style,
         "component_recipes": component_recipes,
-        "golden_examples": golden_examples,
         "blueprint_structure": blueprint_structure,
-        "blueprint_reference_xml": blueprint_reference_xml,
         "blueprint_name": blueprint_name,
         "component_count": len(kinds),
         "visual_intent_techniques": visual_intent_techniques(technique_kinds),

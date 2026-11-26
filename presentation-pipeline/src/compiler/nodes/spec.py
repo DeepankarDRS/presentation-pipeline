@@ -37,7 +37,6 @@ NATIVE_ATTRS: dict[str, set[str]] = {
              "connectorStyle.color", "connectorStyle.width"},
     "Matrix": {"axisLabelColor", "quadrantLabelColor", "itemLabelColor"},
 }
-CONTENT_ATTRS = {"Chart": {"chartType", "title", "showTitle"}}
 
 
 @functools.lru_cache(maxsize=1)

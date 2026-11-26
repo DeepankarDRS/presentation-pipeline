@@ -291,10 +291,6 @@ def reask_context(problems: list[dict[str, str]], previous_plan: dict[str, Any] 
     }
 
 
-def problem_count(plan: dict[str, Any], brief_text: str) -> int:
-    return len(find_problems(plan, brief_text))
-
-
 # ── fixes ───────────────────────────────────────────────────────────────────
 
 _TOKEN = re.compile(r"[a-z0-9₹%]+")
