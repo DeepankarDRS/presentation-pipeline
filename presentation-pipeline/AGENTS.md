@@ -33,7 +33,7 @@ Reasoning models (`gpt-5*`, `o1/o3/o4*`) work per step: `get_llm` drops `tempera
 **Legacy folders (2026-11-19):** `src/legacy/`, `src/prompts/legacy/`, `scripts/legacy/`, `tests/legacy/` hold code the pipeline no longer uses (Test 1 planning path, finished one-off experiment scripts); each has a README. Removed outright: `questionnaire.py` (the elicitor replaced it), `golden-examples.yaml` + `POM_EXAMPLES`. Blueprints stay live (their skeleton is in the generator prompt).
 
 ## Testing outputs (with OPENAI_API_KEY)
-All run from `presentation-pipeline/`. Every run writes to `output/runs/<run_id>/` (input XML, `compile-result.json`, `presentation.pptx`; multi-slide runs use `slide-N/` and `retry-N/` subfolders). `output/` is gitignored.
+All run from `presentation-pipeline/`. Every run writes to `output/runs/<run_id>/` (input XML, `compile-result.json`, `presentation.pptx`; multi-slide runs use `slide-N/` and `retry-N/` subfolders). `output/` is gitignored. Which script runs where (test PC / build PC, paid / free, stale): [scripts/README.md](scripts/README.md).
 
 | Goal | Command |
 |---|---|
