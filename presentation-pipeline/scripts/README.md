@@ -11,6 +11,7 @@ Run from `presentation-pipeline/` as `python -m scripts.<name>`. The stale exper
 | Script | Runs on | Cost | Note |
 |---|---|---|---|
 | card_plan_only | test | paid | planning-only card plans |
+| critic_check | test | free; `--paid` one deck | critic-auto loop check; screenshots need PowerPoint |
 | eval_compare | both | free | |
 | eval_import | build | free | LibreOffice render of an emailed bundle |
 | eval_lineage | both | free | |
