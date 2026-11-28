@@ -15,7 +15,7 @@ skips planning (slide_plans set) and draws the deck. Arms alternate per case, so
 a whole pair. Writes output/planner-look/<label>/<arm>/<case>/ (presentation.pptx, slides.json, run-manifest.json)
 and runs.json (cost, passed, repairs per deck); --bundle zips the label folder.
 
-sheet (build PC): each deck to PDF with the deck fonts (scripts.card_replay.render), one image per slide, the two
+sheet (build PC): each deck to PDF with the deck fonts (render below), one image per slide, the two
 arms side by side, left / right by a fixed seed, no labels, 3 pairs per sheet. marks.csv: write 1, 2 or = in
 `choice` and a reason; key.json says which side is which, open it only after marking.
 score: (new wins + half the ties) / pairs marked, per deck and in all; a slide one arm failed to draw counts as a loss
@@ -131,10 +131,37 @@ def run(a: argparse.Namespace) -> int:
 
 # ── sheet / score (free, build PC) ──────────────────────────────────────────
 
+LO_PROFILE = ROOT / "output" / "lo-inter"
+SOFFICE = Path("C:/Program Files/LibreOffice/program/soffice.exe")
+
+
+def render(dest: Path) -> Path | None:
+    """presentation.pdf by LibreOffice with the deck fonts (src/node/fonts) in a private profile: LibreOffice ignores
+    the fonts embedded in the .pptx and would draw bold text in Arial Black."""
+    import subprocess
+    fonts = LO_PROFILE / "user" / "fonts"
+    if not fonts.exists():
+        fonts.mkdir(parents=True)
+        for f in (ROOT / "src" / "node" / "fonts").glob("*.ttf"):
+            shutil.copy2(f, fonts / f.name)
+    pptx, pdf = dest / "presentation.pptx", dest / "presentation.pdf"
+    if not pptx.exists():
+        return None
+    soffice = shutil.which("soffice") or str(SOFFICE)
+    if not Path(soffice).exists() and not shutil.which(soffice):
+        print(f"render skipped: LibreOffice not found ({soffice})")
+        return None
+    for _ in range(2):
+        subprocess.run([soffice, f"-env:UserInstallation={LO_PROFILE.as_uri()}", "--headless", "--convert-to", "pdf",
+                        "--outdir", str(dest), str(pptx)], capture_output=True, check=False, timeout=180)
+        if pdf.exists():
+            return pdf
+    return None
+
+
 def _slide_pngs(deck: Path) -> list[Path]:
     import pymupdf
 
-    from scripts.card_replay import render
     pdf = deck / "presentation.pdf"
     if not pdf.exists() and render(deck) is None:
         return []

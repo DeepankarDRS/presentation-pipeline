@@ -64,7 +64,6 @@ GATE_CASES = [
     "gj-h1-regen",
 ]
 _COMPILE_SCRIPT = _PIPELINE_ROOT / "src" / "node" / "compile-pom.js"
-ALL_NODES = "chart,timeline,kpi_row,card_grid,table,bullet_list"
 
 
 # ── running ─────────────────────────────────────────────────────────────────
@@ -389,49 +388,19 @@ def _copy_slides(case: dict[str, Any], out_dir: Path) -> None:
         render_screenshots(deck, str(out_dir / "renders" / f"{case['name']}__r{case['repeat']}"))
 
 
-def _collect_run(case: dict[str, Any], deck: str | None, out_dir: Path, compose: bool) -> None:
-    """Copy the run's plans (slides.json) and LLM deck into decks/<case>__rN/ so a bundle carries
-    them; with compose, also draw the same plans with the code composer (scripts/phase0b,
-    derived-nodes-design §14) -> composed.pptx. A compose failure is recorded, never fatal."""
+def _collect_run(case: dict[str, Any], deck: str | None, out_dir: Path) -> None:
+    """Copy the run's plans (slides.json) and LLM deck into decks/<case>__rN/ so a bundle carries them."""
     if not deck or not Path(deck).exists():
         return
-    from scripts.phase0b.compose_deck import compose as compose_run, run_folder
     dst = out_dir / "decks" / f"{case['name']}__r{case['repeat']}"
     dst.mkdir(parents=True, exist_ok=True)
     shutil.copy2(deck, dst / "llm.pptx")
-    try:
-        run = run_folder(Path(deck))
-    except FileNotFoundError:
+    run = next((p for p in [Path(deck), *Path(deck).parents] if (p / "slides.json").exists()), None)
+    if run is None:
         return
     shutil.copy2(run / "slides.json", dst / "slides.json")
     if (run / "run-manifest.json").exists():  # step names + tokens per call: the usage report reads it
         shutil.copy2(run / "run-manifest.json", dst / "run-manifest.json")
-    if not compose:
-        return
-    print(f"   composing {case['name']} run {case['repeat']} with the code composer ...", flush=True)
-    try:
-        info = compose_run(run)
-        shutil.copy2(info["pptx"], dst / "composed.pptx")
-        case["composed"] = {k: v for k, v in info.items() if k != "pptx"}
-    except Exception as e:  # research tool: report, keep the eval
-        case["composed"] = {"error": f"{type(e).__name__}: {e}"}
-        print(f"   compose failed: {case['composed']['error']}")
-
-
-def _composed_summary(cases: list[dict[str, Any]]) -> str:
-    lines = ["", "## Composed decks (code composer, same plans)", "",
-             "decks/<case>__rN/: llm.pptx (pipeline), composed.pptx (code-drawn), slides.json", "",
-             "| case | slides | code-drawn | LLM fallback | smaller type | over-full | error |",
-             "|---|---|---|---|---|---|---|"]
-    for c in cases:
-        k = c.get("composed")
-        if k is None:
-            continue
-        lines.append(f"| {c['name']} r{c['repeat']} | {k.get('slides', '')} | {len(k.get('code', []))} | "
-                     f"{', '.join(map(str, k.get('llm', []))) or '-'} | "
-                     f"{', '.join(f'{n} (x{v})' for n, v in (k.get('smaller_type') or {}).items()) or '-'} | "
-                     f"{', '.join(map(str, k.get('overfull', []))) or '-'} | {k.get('error', '')} |")
-    return "\n".join(lines) + "\n"
 
 
 def make_bundle(out_dir: Path) -> Path:
@@ -450,15 +419,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repeat", type=int, default=2, help="runs per case (LLM variance; gate = 2)")
     parser.add_argument("--fixtures", type=Path, help="LLM-free: score a folder of POM XML instead of cases")
     parser.add_argument("--bundle", action="store_true", help="also write <out>.zip for email")
-    parser.add_argument("--compose", action="store_true",
-                        help="also draw each run's plans with the code composer -> decks/<case>__rN/composed.pptx (no API)")
     parser.add_argument("--out", type=Path, default=_PIPELINE_ROOT / "output" / "eval")
-    parser.add_argument("--nodes", action="store_true", help="all six composition nodes on, whatever .env says")
     parser.add_argument("--max-cost", type=float,
                         help="stop before the next run once this much is spent (USD); a run under way always finishes")
     args = parser.parse_args(argv)
-    if args.nodes:   # load_dotenv never overrides a key already set
-        os.environ.update(POM_BLOCKS="tiles", POM_NODES=ALL_NODES)
 
     stamp = f"{datetime.now():%Y%m%d-%H%M%S}"
     out_dir = args.out / f"{args.label}-{stamp}"
@@ -496,7 +460,7 @@ def main(argv: list[str] | None = None) -> int:
         deck = case.get("_deck_pptx")
         try:
             _copy_slides(case, out_dir)
-            _collect_run(case, deck, out_dir, args.compose)
+            _collect_run(case, deck, out_dir)
         except Exception as e:  # keep the other cases and the bundle
             print(f"   COPY ERROR for {case.get('name')} run {case.get('repeat')}: {type(e).__name__}: {e}", flush=True)
             case["error"] = case.get("error") or f"collecting its files failed: {type(e).__name__}: {e}"
@@ -515,9 +479,6 @@ def main(argv: list[str] | None = None) -> int:
     }
     (out_dir / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     write_summary(results, out_dir / "summary.md")
-    if any("composed" in c for c in cases):
-        with open(out_dir / "summary.md", "a", encoding="utf-8") as f:
-            f.write(_composed_summary(cases))
     print(f"\n{out_dir / 'summary.md'}")
     if file_log:
         logging.getLogger().removeHandler(file_log)

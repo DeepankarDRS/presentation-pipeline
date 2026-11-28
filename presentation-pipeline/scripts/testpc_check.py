@@ -87,9 +87,19 @@ def switches() -> list[str]:
         + ([] if keyed else ["API key: not set (needed only for paid runs)"])
 
 
+def compile_slide(xml: str, theme: str, dest: Path) -> dict:
+    """Normalize, set one theme, compile with compile-pom.js -> {"res": compile-result.json, "cleaned": xml}."""
+    from src.compiler.normalizer import ensure_single_theme, normalize_xml
+    dest.mkdir(parents=True, exist_ok=True)
+    cleaned = ensure_single_theme(normalize_xml(xml)["cleaned_xml"], theme)
+    (dest / "in.xml").write_text(cleaned, encoding="utf-8")
+    subprocess.run(["node", str(ROOT / "src" / "node" / "compile-pom.js"), str(dest / "in.xml"), str(dest)],
+                   capture_output=True, timeout=300)
+    return {"res": json.loads((dest / "compile-result.json").read_text(encoding="utf-8")), "cleaned": cleaned}
+
+
 def real_slide() -> list[str]:
     """The path a real slide takes: compile, embed the fonts, export through PowerPoint."""
-    from scripts.kpi_replay import compile_slide
     from src.agents.style_resolver import resolve_theme
     from src.compiler.compiler_client import deck_font
     from src.compiler.font_embed import embed_deck_fonts

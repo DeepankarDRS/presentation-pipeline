@@ -93,24 +93,6 @@ def test_the_repairer_gets_the_tags_not_the_expansion(tmp_path, monkeypatch):
     assert out["normalize_result"]["tags_xml"] == tags and "<Li" in out["normalize_result"]["cleaned_xml"]
 
 
-def test_paid_check_cases_hold_every_node_and_its_arms_switch():
-    from scripts import composition_paid as CP
-    items = CP.items()
-    held = {k for it in items for k in it["kind"].split("+")}
-    assert held == set(CP.NODES) and all(it["request"] for it in items) and "gj-h1-regen" not in {it["case"] for it in items}
-    CP.set_arm("B")
-    assert sorted(composed.kinds_on()) == sorted(CP.NODES)
-    CP.set_arm("A")
-    assert not composed.kinds_on()
-
-
-def test_paid_check_word_loss_reads_split_numbers_and_finds_a_real_loss():
-    from scripts import composition_paid as CP
-    p = plan(KPIS)
-    xml = '<Text>ARR</Text><Text>$48<Span>M</Span></Text><Text>NRR</Text><Text>114%</Text><Text>14 months</Text>'
-    assert [m for m in CP.missing_words(xml, p)] == ["kpis: CAC"]
-
-
 # ── from the paid check, 2026-11-04 ──────────────────────────────────────────
 
 def slide(body, align="stretch"):
@@ -212,11 +194,6 @@ def test_regenerate_with_an_outline_replans_from_it_and_counts_the_planner(monke
     assert "KPI TILES kpis" in llm.seen[0][1]["content"]
 
 
-def test_paid_check_can_rerun_some_plans_on_one_arm():
-    from scripts import composition_paid as CP
-    assert CP.estimate(6, 1, ("B",))[0] == 6 and CP.estimate(22, 1)[0] == 44
-
-
 # ── after the rerun, 2026-11-04 ──────────────────────────────────────────────
 
 def test_a_bare_connector_style_is_dropped_and_its_dotted_form_kept():
@@ -279,15 +256,6 @@ def test_a_drawn_chart_keeps_the_legend_when_the_llm_turns_it_off():
     r = composed.expand(slide('<Chart ref="c" showLegend="false"/>'), plan(chart))
     out = normalize_xml(r["xml"])
     assert 'showLegend="true"' in out["cleaned_xml"] and any(i["code"] == "CHART_LEGEND_RESTORED" for i in out["issues"])
-
-
-def test_the_word_check_counts_series_names_only_when_a_reader_can_see_them():
-    from scripts import composition_paid as CP
-    chart = {"component_id": "c", "kind": "chart", "content_data": {"chart_labels": ["A"], "chart_series": [{"name": "Actual CPC"}, {"name": "Allowable CPC"}]}}
-    hidden = CHART3.format("").replace('label="A"', 'label="A"')
-    assert [m for m in CP.missing_words(hidden, plan(chart))] == ["c: Actual CPC", "c: Allowable CPC"]
-    assert CP.missing_words(hidden.replace('showLegend="false"', 'showLegend="true"'), plan(chart)) == []
-    assert CP.missing_words(CHART3.format("<Text>Actual CPC</Text><Text>Allowable CPC</Text>"), plan(chart)) == []
 
 
 def _node(js):
