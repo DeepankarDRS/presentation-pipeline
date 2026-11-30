@@ -105,6 +105,11 @@ def run_visual_critic(
         return [], zero_usage, _empty_repair_hints()
 
     by_id = {c.id: c for c in comps}
+    by_n = {str(c.n): c for c in comps}
+    for v in result.verdicts:   # the prompt calls [n] the component everywhere: models answer "5" for its id
+        c = by_id.get(v.id) or by_n.get(v.id.strip("[] "))
+        if c:
+            v.id = c.id
     issues = []
     for v in result.verdicts:
         if v.verdict != "issue" or v.severity == "none":

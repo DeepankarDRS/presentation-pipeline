@@ -252,7 +252,9 @@ def paid_check(case: str, critic_model: str | None) -> None:
           f"{n_defects} code defects; ${cost:.3f} - log {log_path}")
     for line in re.findall(r"visual_critic: (?:high|medium|low) [^\n]*|visual_repairer: (?:rolled_back|error)[^\n]*", log):
         print("  " + line)
-    report("P1 deck finished", "PASS" if final.get("passed") else "FAIL", f"{slides} slides")
+    planned = len(final.get("slide_plans") or [])   # passed = every slide passed the critic; a fixed slide is not re-reviewed
+    report("P1 deck finished", "PASS" if final.get("pptx_path") and slides == planned else "FAIL",
+           f"{slides} of {planned} slides, deck passed={final.get('passed')}")
     report("P2 critic reviewed slides", "PASS" if reviews and not shot_fail else "FAIL",
            f"{reviews} reviews, {shot_fail} screenshot failures")
     report("P3 a fix ran", "PASS" if fixes else "SKIP", f"{fixes} fixes, {kept} kept" if fixes else "nothing to fix")

@@ -91,6 +91,18 @@ def test_a_medium_issue_fails_the_slide_for_a_fix(state, monkeypatch):
     assert issue["component"] == "kpis" and "[2] kpis" in issue["description"] and issue["type"] == "theme"
 
 
+def test_a_verdict_named_by_its_mark_number_is_the_component(state, monkeypatch, caplog):
+    """critic_check 2026-11-30, both critic models: ids "1".."5" (the [n] marks) read as no verdict at all."""
+    bad = {"id": "[2]", "verdict": "issue", "severity": "medium", "check": "colour",
+           "what_i_see": "every tile is green", "owner": "slide"}
+    monkeypatch.setattr(visual_critic, "get_llm", lambda _n: _FakeLLM(_verdicts(OK, dict(OK, id="1"), bad)))
+    with caplog.at_level("INFO"):
+        out = critic.critic_node(state)
+    issue = out["critic_result"]["issues"][0]
+    assert issue["component"] == "kpis" and "[2] kpis" in issue["description"]
+    assert "no verdict" not in caplog.text
+
+
 def test_low_only_passes(state, monkeypatch):
     low = {"id": "kpis", "verdict": "issue", "severity": "low", "check": "balance", "what_i_see": "a bit low",
            "owner": "slide"}
