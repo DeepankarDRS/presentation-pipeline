@@ -32,7 +32,7 @@ from src.agents.planner_schema import (
     ComponentKindLiteral,
     SlideTypeLiteral,
 )
-from src.agents.settings_mapper import DeckSettings, compute_provenance, settings_to_constraints
+from src.agents.settings_mapper import compute_provenance, settings_to_constraints
 from src.agents.style_resolver import theme_names
 from src.graph import compile_graph
 from src.state import (

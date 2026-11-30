@@ -17,9 +17,8 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
-from src.compiler.nodes import composed, spec, tile_groups, validate
+from src.compiler.nodes import spec, tile_groups, validate
 
 # geometry-audit codes that are a measured defect at tier error: code could not fix them, the fixer re-lays the slide
 DEFECT_CODES = {"GEOM_SPILL", "GEOM_COLLISION", "GEOM_OFF_SLIDE"}
@@ -230,8 +229,3 @@ def colour_roles(theme_element: str) -> str:
     roles = ("accent", "positive", "negative", "warning", "surface", "surfaceAlt", "textMain", "textMuted", "border")
     found = dict(re.findall(r'\b(\w+)="([0-9A-Fa-f]{6})"', theme_element or ""))
     return ", ".join(f"{r} #{found[r]}" for r in roles if r in found)
-
-
-def as_dict(c: Component) -> dict[str, Any]:
-    return {"n": c.n, "id": c.id, "kind": c.kind, "by": c.by, "box_ids": c.box_ids, "variant": c.variant,
-            "box": list(c.box) if c.box else None, "needs": c.needs}

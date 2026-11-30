@@ -13,7 +13,6 @@ import os
 import re
 import zipfile
 from copy import deepcopy
-from io import BytesIO
 from pathlib import Path
 
 from lxml import etree

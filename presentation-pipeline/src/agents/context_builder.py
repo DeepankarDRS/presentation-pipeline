@@ -21,7 +21,7 @@ import yaml
 from src.agents.blueprint_selector import select_blueprint
 from src.agents.hint_capabilities import hint_scopes, visual_intent_techniques
 from src.agents.capacity import kind_layout_rules, layout_rules
-from src.agents.style_resolver import DEFAULT_THEME, resolve_theme
+from src.agents.style_resolver import resolve_theme
 from src.compiler.nodes import bullets, composed, tables
 from src.state import ComponentPlan, PresentationState, SlidePlan
 

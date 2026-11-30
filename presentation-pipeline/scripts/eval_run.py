@@ -471,8 +471,6 @@ def main(argv: list[str] | None = None) -> int:
         "git_commit": _git_commit(),
         "models_sha": hashlib.sha256((_PIPELINE_ROOT / "models.yaml").read_bytes()).hexdigest()[:8],
         "fit_grow": os.environ.get("POM_FIT_GROW", "1"),
-        "pom_blocks": os.environ.get("POM_BLOCKS", ""),
-        "pom_nodes": os.environ.get("POM_NODES", ""),
         "not_started": skipped if not args.fixtures else [],
         "aggregate": aggregate(cases),
         "cases": cases,

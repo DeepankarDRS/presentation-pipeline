@@ -3,7 +3,7 @@
     python -m scripts.testpc_check
 
 Checks: the branch and commit; every package in requirements.txt against its version range; Node, and the Node packages
-against src/node/package.json; the font files; the POM_* switches in .env; that an API key is set (never printed); and
+against src/node/package.json; the font files; that an API key is set (never printed); and
 one small real slide compiled, with fonts embedded, then exported through PowerPoint. Ends with a list of what to fix.
 """
 
@@ -76,15 +76,9 @@ def node_packages() -> list[str]:
 def switches() -> list[str]:
     env = ROOT / ".env"
     lines = env.read_text(encoding="utf-8", errors="replace").splitlines() if env.exists() else []
-    set_here = [ln.strip() for ln in lines if re.match(r"\s*POM_(NODES|BLOCKS)\s*=", ln)]
-    for ln in set_here:
-        print(f"  .env sets {ln}")
-    if not set_here:
-        print("  ok .env sets no POM_NODES or POM_BLOCKS: the defaults apply")
     keyed = any(re.match(r"\s*\w*API_KEY\s*=\s*\S", ln) for ln in lines) or any(k.endswith("API_KEY") and os.environ[k] for k in os.environ)
     print(f"  {'ok' if keyed else 'MISSING'} API key {'set' if keyed else 'not set'} (needed only for paid runs)")
-    return ([f".env overrides the default: {', '.join(set_here)} (delete the line to use the default)"] if set_here else []) \
-        + ([] if keyed else ["API key: not set (needed only for paid runs)"])
+    return [] if keyed else ["API key: not set (needed only for paid runs)"]
 
 
 def compile_slide(xml: str, theme: str, dest: Path) -> dict:

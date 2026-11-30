@@ -9,7 +9,7 @@ written the way the pipeline writes it, then goes the pipeline's own way:
           $surfaceAlt, body cells on $surface, numeric columns right-aligned, defaultRowHeight 56, no cell
           fontSize) -> normalize_xml -> theme -> deck font
   kpi     a <KpiGrid ref> tag + a kpi_row plan -> tiles.fill (expand + element_refs.fill_refs: unit spans,
-          kpiv- / kpig- ids) -> normalize_xml -> theme -> deck font       (POM_BLOCKS=tiles route)
+          kpiv- / kpig- ids) -> normalize_xml -> theme -> deck font
   cards   a <CardGrid ref> tag + a card_grid plan -> tiles.fill (cards.expand writes the text) -> the same
 
 then compiles raw and with fit-grow (src/node/break-map.js). The placements are the diagram map's where they
