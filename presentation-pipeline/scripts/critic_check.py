@@ -2,7 +2,7 @@
 
     python -m scripts.critic_check            # free: the real loop on fixture slides, the LLMs faked
     python -m scripts.critic_check --paid --case deck-overflow-repair                      # one paid deck
-    python -m scripts.critic_check --paid --case deck-overflow-repair --critic-model gpt-6.1-sol   # critic A/B arm
+    python -m scripts.critic_check --paid --case deck-overflow-repair --critic-model gpt-4.1   # critic A/B arm (default: models.yaml)
 
 Prints PASS / FAIL / SKIP per step and exits 1 when a step fails. Free steps:
   1 screenshot backend    comtypes + PowerPoint COM (without it the critic passes every slide unseen)
