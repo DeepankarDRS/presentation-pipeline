@@ -177,13 +177,18 @@ def _fix(state: PresentationState, out_dir: Path, issues: list[dict], hints: dic
         plan = (state.get("slide_plans") or [{}])[state.get("current_slide_index", 0)] or {}
         after_issues = audit_layout(xml) + audit_run_folder(out_dir / f"try-{attempt}", slide_type=plan.get("slide_type", ""),
                                                             brief=state.get("raw_request") or "")
-        why = check(before_xml, xml, comps, before, _measure(new_cr, after_issues))
+        norm = dict(state.get("normalize_result") or {}, cleaned_xml=xml, tags_xml="")
+        updates = {"current_xml": xml, "compile_result": new_cr, "normalize_result": norm, "layout_issues": after_issues}
+        left = [f for f in slide_context({**state, **updates})[2] if f.defect]   # the critic's own measure
+        why = check(before_xml, xml, comps, {**before, "measured defects": sum(f.defect for f in facts)},
+                    {**_measure(new_cr, after_issues), "measured defects": len(left)})
         if why:
             return {"outcome": "rolled_back", "why": why, "usage": usages}
-        norm = dict(state.get("normalize_result") or {}, cleaned_xml=xml, tags_xml="")
-        return {"outcome": "improved", "usage": usages,
-                "updates": {"current_xml": xml, "compile_result": new_cr, "normalize_result": norm,
-                            "layout_issues": after_issues}}
+        if hints.get("strategy") == "relayout":   # code measured the defects, so code re-measuring them is the verdict
+            updates["critic_result"] = {"passed": not left, "issues": [
+                {"severity": "high", "type": "structure", "description": f"[Measured] {f.text}", "fix": "",
+                 "affected_nodes": [f.component] if f.component else [], "source": "code"} for f in left]}
+        return {"outcome": "improved", "usage": usages, "left": len(left), "updates": updates}
     return {"outcome": "error", "why": errors, "usage": usages}
 
 
@@ -246,7 +251,8 @@ def visual_repairer_node(state: PresentationState) -> dict[str, Any]:
     if res.get("plan_usage"):   # the re-plan of a regenerate is the planner's spend
         history.insert(0, usage_record(res["plan_usage"], "slide_component_planner", idx))
     if res["outcome"] == "improved":
-        logger.info("visual_repairer: kept (compiles, nothing measured got worse)")
+        logger.info("visual_repairer: kept (compiles, nothing measured got worse"
+                    + (f"; {res['left']} measured defect(s) left)" if "left" in res else ")"))
         return {**res["updates"], "visual_repair_count": count, "visual_repair_outcome": "improved",
                 "generation_history": history}
     logger.info(f"visual_repairer: {res['outcome']}, slide kept as it was: {'; '.join(res.get('why') or [])}")

@@ -15,7 +15,7 @@ class PlanReviewIssue(BaseModel):
     )
     slide_index: int | None = Field(
         default=None,
-        description="Which slide has the issue. None = deck-level issue.",
+        description='Which slide has the issue, numbered as in the plan ("Slide 2" = 2). None = deck-level issue.',
     )
     type: PlanReviewIssueTypeLiteral = Field(
         description="narrative_gap: slide doesn't support the core_hook. "

@@ -89,7 +89,7 @@ def _plan_reviewer_inner(state: PresentationState, slide_plans: list) -> dict[st
     )
     if high_issues:
         for issue in high_issues:
-            slide_ref = f"slide {issue.slide_index + 1}" if issue.slide_index is not None else "deck"
+            slide_ref = f"slide {issue.slide_index}" if issue.slide_index is not None else "deck"
             logger.warning(
                 f"plan_reviewer: HIGH [{issue.type}] on {slide_ref}: {issue.description}"
             )

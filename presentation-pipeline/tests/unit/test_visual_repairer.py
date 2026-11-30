@@ -112,3 +112,18 @@ def test_one_fix_then_the_slide_is_done():
 def test_check_fails_when_a_code_drawn_box_is_not_found():
     lost = [slide_facts.Component(2, "kpis", "kpi_row", "code", ["cmp-gone"], "grid")]
     assert any("cannot check its words" in w for w in vr.check(DRAWN, DRAWN, lost, {}, {}))
+
+
+@pytest.mark.parametrize("left, passed", [(0, True), (1, False)])
+def test_a_kept_relayout_gets_the_verdict_code_measures_after_it(state, monkeypatch, left, passed):
+    """deck-overflow-repair 2026-11-30: a kept relayout left the slide's pre-fix passed=False, so the deck failed."""
+    over = [slide_facts.Fact("[2] kpis: needs 107px of height but has 100px", "kpis", True)]
+    calls = []
+    monkeypatch.setattr(vr, "slide_context", lambda s: calls.append(1) or ({}, COMPS, over if len(calls) == 1 else over[:left]))
+    state["visual_critic_result"]["repair_hints"]["strategy"] = "relayout"
+    llm, _ = _llm(FixerOutput(plan="narrow the cards", edits=[Edit(old='w="49%"', new='w="36%"')]))
+    monkeypatch.setattr(vr, "get_llm", lambda _n: llm)
+    monkeypatch.setattr(vr, "compile_xml", lambda xml, d: {"ok": True, "pptx_path": str(d / "p.pptx"), "warnings": []})
+    out = vr.visual_repairer_node(state)
+    assert out["visual_repair_outcome"] == "improved" and out["critic_result"]["passed"] is passed
+    assert len(out["critic_result"]["issues"]) == left
